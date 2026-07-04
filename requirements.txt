@@ -1,0 +1,4 @@
+Flask==3.0.3
+google-genai==1.21.1
+pydantic==2.8.2
+python-dotenv==1.0.1

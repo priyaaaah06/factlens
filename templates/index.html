@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050816" />
+  <meta name="description"
+        content="FactLens — AI-powered credibility analysis for headlines, articles and social media claims. Analyze before you trust." />
+
+  <title>FactLens — Analyze Before You Trust</title>
+
+  <!-- Favicon (extracted from the FactLens lens mark) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32.png') }}" />
+  <link rel="icon" type="image/png" sizes="180x180" href="{{ url_for('static', filename='favicon.png') }}" />
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='favicon.png') }}" />
+
+  <!-- Fonts: Inter for UI, JetBrains Mono for numerics -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <!-- Accessibility: skip to main content -->
+  <a class="skip-link" href="#analyze">Skip to analyzer</a>
+
+  <!-- ============================ NAVBAR ============================ -->
+  <header class="navbar" id="navbar">
+    <nav class="nav-inner container" aria-label="Primary">
+      <a class="brand" href="#top" aria-label="FactLens home">
+        <img class="brand-mark" src="{{ url_for('static', filename='logo-icon.png') }}"
+             alt="" width="40" height="40" />
+        <span class="brand-word"><span class="brand-fact">FACT</span><span class="brand-lens">LENS</span></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation"
+              aria-expanded="false" aria-controls="navMenu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="nav-menu" id="navMenu">
+        <a class="nav-link" href="#analyze">Analyze</a>
+        <a class="nav-link" href="#how">How it works</a>
+        <a class="nav-link" href="#roadmap">Roadmap</a>
+        <a class="nav-link" href="#about">About</a>
+        <!-- Replace with your repository URL -->
+        <a class="nav-link nav-ext" href="https://github.com/priyaaaah06" target="_blank" rel="noopener noreferrer">
+          GitHub
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg>
+        </a>
+        <span class="version-badge" aria-label="Version 1.1">v1.1</span>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- ============================ HERO ============================ -->
+    <section class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-rings" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <span class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          Credibility intelligence, not verdicts
+        </span>
+        <h1 class="hero-title">Analyze Before<br />You <span class="hero-accent">Trust</span></h1>
+        <p class="hero-sub">
+          AI-powered credibility analysis for headlines, articles and social media claims.
+          FactLens reads the signals — so you can think clearly before you share.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg ripple" id="heroCta">
+            Analyze now
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+          <a class="btn btn-ghost btn-lg" href="#how">How it works</a>
+        </div>
+        <p class="hero-note">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          FactLens evaluates credibility signals. It is not a fact-checker.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================ ANALYZER ============================ -->
+    <section class="section analyzer" id="analyze">
+      <div class="container">
+        <div class="card analyzer-card reveal">
+          <div class="tabs" role="tablist" aria-label="Input type">
+            <button class="tab is-active" role="tab" id="tab-text" aria-selected="true"
+                    aria-controls="panel-text" data-tab="text">Text</button>
+            <button class="tab" role="tab" id="tab-url" aria-selected="false"
+                    aria-controls="panel-url" data-tab="url">
+              URL <span class="soon-pill">Soon</span>
+            </button>
+            <button class="tab" role="tab" id="tab-image" aria-selected="false"
+                    aria-controls="panel-image" data-tab="image">
+              Image <span class="soon-pill">Soon</span>
+            </button>
+          </div>
+
+          <!-- TEXT panel (active) -->
+          <div class="panel is-active" id="panel-text" role="tabpanel" aria-labelledby="tab-text">
+            <label class="field-label" for="claimInput">Paste a claim to analyze</label>
+            <textarea id="claimInput" class="claim-input" rows="6" maxlength="5000"
+                      placeholder="Paste a headline, article excerpt or social media post…"
+                      aria-describedby="charCount inputHint"></textarea>
+            <div class="textarea-foot">
+              <span class="counter" id="charCount" aria-live="off"><b>0</b> / 5000</span>
+              <span class="hint" id="inputHint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to analyze</span>
+            </div>
+            <p class="error-msg" id="inputError" role="alert" hidden></p>
+            <div class="analyzer-actions">
+              <button class="btn btn-primary ripple" id="analyzeBtn">
+                <span class="btn-label">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                  Analyze
+                </span>
+              </button>
+              <span class="disclaimer-inline">Signals &amp; critical-thinking prompts — never a final verdict.</span>
+            </div>
+
+            <!-- Clickable sample prompts that fill the textarea -->
+            <div class="examples" id="examples">
+              <span class="examples-label">Try an example</span>
+              <button type="button" class="example-chip" data-claim="Scientists discovered liquid water beneath the surface of Mars.">Liquid water on Mars</button>
+              <button type="button" class="example-chip" data-claim="Drinking coffee every day cures cancer, doctors confirm.">Coffee cures cancer</button>
+              <button type="button" class="example-chip" data-claim="The Earth has two natural moons orbiting it right now.">Earth has two moons</button>
+              <button type="button" class="example-chip" data-claim="NASA confirms the discovery of a brand-new planet in our solar system.">NASA confirms new planet</button>
+            </div>
+          </div>
+
+          <!-- URL panel (coming soon) -->
+          <div class="panel" id="panel-url" role="tabpanel" aria-labelledby="tab-url" hidden>
+            <div class="coming-soon">
+              <div class="coming-icon" aria-hidden="true">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></svg>
+              </div>
+              <h3>URL analysis is coming soon</h3>
+              <p>Paste a link and FactLens will fetch the page, extract the article, and score its credibility signals automatically.</p>
+            </div>
+          </div>
+
+          <!-- IMAGE panel (coming soon) -->
+          <div class="panel" id="panel-image" role="tabpanel" aria-labelledby="tab-image" hidden>
+            <div class="coming-soon">
+              <div class="coming-icon" aria-hidden="true">
+                <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>
+              </div>
+              <h3>Image analysis is coming soon</h3>
+              <p>Upload a screenshot of a post or headline and FactLens will read the text and analyze it for you.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ EMPTY STATE ============================ -->
+    <!-- Shown before the first analysis; hidden once a report appears. -->
+    <section class="empty-section" id="emptyState">
+      <div class="container">
+        <div class="empty-card reveal">
+          <div class="empty-illus" aria-hidden="true">
+            <svg viewBox="0 0 120 120" role="img" aria-label="">
+              <circle class="ei-ring" cx="60" cy="60" r="46"/>
+              <circle class="ei-ring ei-ring-2" cx="60" cy="60" r="32"/>
+              <circle class="ei-pupil" cx="60" cy="60" r="13"/>
+              <path class="ei-scan" d="M88 88 78 78"/>
+              <circle class="ei-glass" cx="60" cy="60" r="46"/>
+            </svg>
+          </div>
+          <h2 class="empty-title">Your credibility report will appear here</h2>
+          <p class="empty-sub">Paste a headline, article, or social media post above. FactLens will surface the
+            credibility signals worth knowing before you trust or share it.</p>
+          <div class="empty-examples">
+            <span class="empty-examples-label">Try one of these</span>
+            <div class="empty-examples-row">
+              <button type="button" class="example-chip" data-claim="The Earth has two natural moons.">Earth has two moons</button>
+              <button type="button" class="example-chip" data-claim="Drinking coffee cures cancer.">Coffee cures cancer</button>
+              <button type="button" class="example-chip" data-claim="The Eiffel Tower is located in Berlin.">The Eiffel Tower is in Berlin</button>
+              <button type="button" class="example-chip" data-claim="Anne Hathaway portrayed Miranda Priestly in The Devil Wears Prada.">Anne Hathaway played Miranda Priestly</button>
+              <button type="button" class="example-chip" data-claim="Water boils at 100°C at sea level.">Water boils at 100°C</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ LOADING ============================ -->
+    <section class="loading-section" id="loadingSection" aria-live="polite" hidden>
+      <div class="container">
+        <div class="card loading-card">
+          <div class="scanner" aria-hidden="true">
+            <span class="scanner-ring"></span>
+            <span class="scanner-ring"></span>
+            <span class="scanner-core"></span>
+            <span class="scanner-line"></span>
+          </div>
+          <p class="loading-msg" id="loadingMsg">Analyzing language…</p>
+          <div class="loading-bar" role="progressbar" aria-label="Analysis progress">
+            <span class="loading-bar-fill" id="loadingBarFill"></span>
+          </div>
+          <p class="loading-sub">Reading credibility signals across the text</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ RESULTS ============================ -->
+    <section class="results-section" id="resultsSection" hidden>
+      <div class="container">
+        <div class="results-head">
+          <div>
+            <h2 class="section-title">Credibility Analysis</h2>
+            <p class="results-sub">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+              These are credibility signals, not a ruling on truth. Verify independently before sharing.
+            </p>
+          </div>
+          <div class="results-actions">
+            <button class="btn btn-ghost btn-sm" id="copyBtn">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              Copy report
+            </button>
+            <button class="btn btn-ghost btn-sm" id="downloadBtn">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M5 21h14"/></svg>
+              Download
+            </button>
+            <button class="btn btn-primary btn-sm ripple" id="resetBtn">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              Analyze another
+            </button>
+          </div>
+        </div>
+
+        <div class="meta-chips" id="metaChips"></div>
+
+        <!-- Per-report reasoning trail (populated by script.js) -->
+        <div class="report-pipeline" id="reportPipeline" aria-hidden="true"></div>
+
+        <!-- Dashboard cards are rendered here by script.js -->
+        <div class="dashboard" id="dashboard"></div>
+      </div>
+    </section>
+
+    <!-- ============================ FINAL CTA ============================ -->
+    <section class="cta-section" id="finalCta" hidden>
+      <div class="container">
+        <div class="cta-card">
+          <h2 class="cta-title">Analyze another claim</h2>
+          <p class="cta-sub">Stay curious. Question what you read. Verify before you trust.</p>
+          <button class="btn btn-primary btn-lg ripple" id="ctaReset">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            Analyze another claim
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ RECENT ============================ -->
+    <section class="recent-section" id="recentSection" hidden>
+      <div class="container">
+        <div class="recent-head">
+          <h2 class="section-title">Recent searches</h2>
+          <button class="btn btn-ghost btn-sm" id="clearRecent">Clear all</button>
+        </div>
+        <div class="recent-list" id="recentList"></div>
+      </div>
+    </section>
+
+    <!-- ============================ HOW IT WORKS ============================ -->
+    <section class="section how-section" id="how">
+      <div class="container">
+        <header class="block-head block-head--center">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> How it works</span>
+          <h2 class="section-title">How FactLens works</h2>
+          <p class="block-sub">A transparent pipeline — from the text you paste to a credibility report you can judge.</p>
+        </header>
+        <ol class="pipeline">
+          <li class="pipe-step">
+            <div class="pipe-icon" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7V5h16v2M9 5v14M7 19h4"/></svg></div>
+            <h3>Your input</h3>
+            <p>A headline, article excerpt or social post you paste in.</p>
+          </li>
+          <li class="pipe-step">
+            <div class="pipe-icon" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <h3>Input validation</h3>
+            <p>The text is checked and cleaned before any analysis runs.</p>
+          </li>
+          <li class="pipe-step">
+            <div class="pipe-icon" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></div>
+            <h3>Google Gemini</h3>
+            <p>A large language model reads the wording, framing and context.</p>
+          </li>
+          <li class="pipe-step">
+            <div class="pipe-icon" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/></svg></div>
+            <h3>Python risk engine</h3>
+            <p>Weighted credibility signals are scored into a single risk value.</p>
+          </li>
+          <li class="pipe-step">
+            <div class="pipe-icon" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div>
+            <h3>Credibility report</h3>
+            <p>Signals, score and guidance — presented for you to judge.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============================ ROADMAP ============================ -->
+    <section class="section roadmap-section" id="roadmap">
+      <div class="container">
+        <header class="block-head">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Roadmap</span>
+          <h2 class="section-title">Where FactLens is headed</h2>
+          <p class="block-sub">A focused tool today, an analysis layer for the open web tomorrow.</p>
+        </header>
+        <ol class="roadmap-list">
+          <li class="roadmap-item">
+            <span class="roadmap-status status-live">Available</span>
+            <div>
+              <h3>Text analysis</h3>
+              <p>Paste any headline, excerpt or post and get a full credibility-signal breakdown.</p>
+            </div>
+          </li>
+          <li class="roadmap-item">
+            <span class="roadmap-status status-progress">In progress</span>
+            <div>
+              <h3>URL analysis</h3>
+              <p>Drop a link — FactLens fetches the page and analyzes the article body automatically.</p>
+            </div>
+          </li>
+          <li class="roadmap-item">
+            <span class="roadmap-status status-planned">Planned</span>
+            <div>
+              <h3>Image &amp; screenshot analysis</h3>
+              <p>Read text from screenshots of posts and headlines, then score the signals.</p>
+            </div>
+          </li>
+          <li class="roadmap-item">
+            <span class="roadmap-status status-planned">Planned</span>
+            <div>
+              <h3>Evidence grounding</h3>
+              <p>Compare claims against trusted public references and cite the supporting sources directly.</p>
+            </div>
+          </li>
+          <li class="roadmap-item">
+            <span class="roadmap-status status-planned">Planned</span>
+            <div>
+              <h3>Browser extension</h3>
+              <p>Analyze what you read in place, without leaving the page you're on.</p>
+            </div>
+          </li>
+          <li class="roadmap-item">
+            <span class="roadmap-status status-planned">Planned</span>
+            <div>
+              <h3>Multi-language support</h3>
+              <p>Analyze claims written in languages beyond English, with localized guidance.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============================ ABOUT ============================ -->
+    <section class="section about-section" id="about">
+      <div class="container about-grid">
+        <div class="about-lead">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> About</span>
+          <h2 class="section-title">Built to make you pause, not to decide for you</h2>
+          <p class="about-copy">
+            FactLens helps people analyze the credibility of online information before trusting or sharing it.
+            It reads the patterns that often accompany low-quality or manipulative content — fear language,
+            sensationalism, missing evidence, anonymous sourcing — and turns them into clear, readable signals.
+            Its mission is simple: encourage critical thinking and responsible sharing.
+          </p>
+          <div class="isnt-grid">
+            <div class="isnt-col is">
+              <h3><span class="isnt-mark ok" aria-hidden="true"></span>What FactLens is</h3>
+              <ul>
+                <li>An AI credibility-signal analyzer</li>
+                <li>A prompt to slow down and think critically</li>
+                <li>A guide toward independent verification</li>
+              </ul>
+            </div>
+            <div class="isnt-col isnt">
+              <h3><span class="isnt-mark no" aria-hidden="true"></span>What it is <em>not</em></h3>
+              <ul>
+                <li>A fact-checker or a verdict on truth</li>
+                <li>A source of absolute authority</li>
+                <li>A replacement for primary sources</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <span class="step-num">01</span>
+            <div><h3>Paste</h3><p>Drop in a headline, excerpt or post you're unsure about.</p></div>
+          </li>
+          <li class="step">
+            <span class="step-num">02</span>
+            <div><h3>Analyze</h3><p>FactLens reads the language and weighs credibility signals.</p></div>
+          </li>
+          <li class="step">
+            <span class="step-num">03</span>
+            <div><h3>Decide</h3><p>Review the signals, follow the checks, and judge for yourself.</p></div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============================ FOUNDER ============================ -->
+    <section class="section founder-section" id="founder">
+      <div class="container">
+        <header class="block-head block-head--center">
+          <span class="eyebrow"><span class="eyebrow-dot"></span> The founder</span>
+          <h2 class="section-title">About the founder</h2>
+        </header>
+        <div class="founder-card">
+          <div class="founder-avatar" aria-hidden="true">HP</div>
+          <div class="founder-body">
+            <h3 class="founder-name">Haripriya PL</h3>
+            <p class="founder-role">Founder &amp; Developer of FactLens</p>
+            <p class="founder-bio">ECE student at PES University passionate about Artificial Intelligence, Machine Learning, and intelligent system design. Interested in applying AI-driven technologies to real-world challenges spanning cybersecurity, automation, and data-driven problem solving. Currently deepening my technical foundation through hands-on projects, hackathons, and continuous exploration of Python, Linux, networking, and emerging technologies, while also developing leadership and collaborative skills through technical communities.</p>
+            <div class="founder-links">
+              <a class="btn btn-ghost btn-sm" href="https://www.linkedin.com/in/haripriya-p-l-9441961b4/" target="_blank" rel="noopener noreferrer">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v6h-4v-6a2 2 0 0 0-4 0v6h-4v-10h4v1.5A4 4 0 0 1 16 8z"/><rect x="2" y="9" width="4" height="11"/><circle cx="4" cy="4" r="2"/></svg>
+                LinkedIn
+              </a>
+              <a class="btn btn-ghost btn-sm" href="https://github.com/priyaaaah06" target="_blank" rel="noopener noreferrer">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+                GitHub
+              </a>
+              <a class="btn btn-ghost btn-sm" href="mailto:haripriyapl30@gmail.com">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+                Email
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================ FOOTER ============================ -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="FactLens home">
+          <img class="brand-mark" src="{{ url_for('static', filename='logo-icon.png') }}"
+               alt="" width="34" height="34" />
+          <span class="brand-word"><span class="brand-fact">FACT</span><span class="brand-lens">LENS</span></span>
+        </a>
+        <p class="footer-tag">Analyze before you trust.</p>
+        <div class="built-with">
+          <span class="built-label">Built with</span>
+          <span class="tech-chip">Python</span>
+          <span class="tech-chip">Flask</span>
+          <span class="tech-chip">Google Gemini</span>
+          <span class="tech-chip">JavaScript</span>
+          <span class="tech-chip">HTML</span>
+          <span class="tech-chip">CSS</span>
+        </div>
+      </div>
+
+      <div class="footer-meta">
+        <p class="footer-author">Created by <strong>Haripriya&nbsp;P&nbsp;L</strong></p>
+        <div class="footer-badges">
+          <span class="footer-version">FactLens v1.1</span>
+          <span class="footer-license">MIT License</span>
+        </div>
+        <div class="footer-social">
+          <a class="social-link" href="https://github.com/priyaaaah06" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+            GitHub
+          </a>
+          <a class="social-link" href="https://www.linkedin.com/in/haripriya-p-l-9441961b4/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v6h-4v-6a2 2 0 0 0-4 0v6h-4v-10h4v1.5A4 4 0 0 1 16 8z"/><rect x="2" y="9" width="4" height="11"/><circle cx="4" cy="4" r="2"/></svg>
+            LinkedIn
+          </a>
+        </div>
+        <p class="footer-copy">© <span id="year">2025</span> FactLens. For analysis and education, not adjudication.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast notifications -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</body>
+</html>
